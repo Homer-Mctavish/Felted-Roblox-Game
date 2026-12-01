@@ -3,6 +3,7 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
+      "Packages" :{"$path": "roblox_packages"},
       "Modules": { "$path": "src/shared" },
       "Vendor": { "$path": "src/vendor" },
       "Remotes": {

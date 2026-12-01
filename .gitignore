@@ -4,5 +4,9 @@
 # Roblox Studio lock files
 /*.rbxlx.lock
 /*.rbxl.lock
+.pesde/
+roblox_packages/
+lune_packages/
+luau_packages/
 
 sourcemap.json

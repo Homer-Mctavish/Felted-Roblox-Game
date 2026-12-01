@@ -5,6 +5,7 @@
 
     "ReplicatedStorage": {
       "Modules": { "$path": "src/shared" },
+      "Packages" :{"$path": "roblox_packages"},
       "Vendor": { "$path": "src/vendor" },
       "Remotes": {
         "$className": "Folder",
