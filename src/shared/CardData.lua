@@ -6,6 +6,7 @@ local CardData = {
 		Rarity = "Common",
 		Description = "Deal 3 damage",
 		AnimationId = "rbxassetid://89308307579246",
+		Move = "Attack",
 		Effects = {
 			{ Type = "Damage", Amount = 3 }
 		},
@@ -51,6 +52,7 @@ local CardData = {
 		Type = "Defense",
 		Rarity = "Common",
 		Description = "Block the next attack",
+		Move = "Block",
 		Recycles = true,
 		Effects = {
 			{ Type = "Block", Stacks = 1 }
@@ -71,6 +73,7 @@ local CardData = {
 		Type = "Attack",
 		Description = "A stronger, slower attack.",
 		AnimationId = "rbxassetid://86697598017292",
+		Move = "HeavyAttack",
 		Effects = {
 			{ Type = "Damage", Amount = 6 }
 		},
@@ -91,6 +94,7 @@ local CardData = {
 		Type = "Defense",
 		Description = "Avoids the next attack.",
 		AnimationId = "rbxassetid://75930605946900",
+		Move = "Dodge",
 		Effects = {
 			{ Type = "Dodge", Duration = 1.0 }
 		},
@@ -109,6 +113,7 @@ local CardData = {
 		Image = "rbxassetid://132270704620248",
 		Type = "Special",
 		Description = "Draw an extra card.",
+		Move = "Draw",
 		Effects = {
 			{ Type = "Draw", Amount = 1 }
 		}
@@ -119,6 +124,7 @@ local CardData = {
 		Image = "rbxassetid://135138731084986",
 		Type = "Special",
 		Description = "This card returns to your deck when played.",
+		Move = "Draw",
 		Recycles = true,
 		Effects = {}
 	},

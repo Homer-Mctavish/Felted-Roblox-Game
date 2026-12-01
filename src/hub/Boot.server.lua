@@ -7,6 +7,7 @@ local CardServer = require(ReplicatedStorage.Modules.CardServer)
 -- Matchmaking wires RequestMatch/VoteMap/RoundUpdate and teleports the
 -- party to the arena place when a vote completes.
 require(script.Parent.Matchmaking)
+-- require(script.Parent.Casino["Casino.server"]) for however the server script resolves; simplest: make Casino.server a ModuleScript required from Boot, with its remote wiring at require-time
 
 Players.PlayerAdded:Connect(function(player)
 	PlayerData.load(player)

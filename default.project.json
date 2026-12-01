@@ -12,6 +12,7 @@
         "CombatUpdate": { "$className": "RemoteEvent" },
         "VoteMap": { "$className": "RemoteEvent" },
         "RoundUpdate": { "$className": "RemoteEvent" },
+        "CasinoAction": { "$className": "RemoteEvent" },
         "RequestMatch": { "$className": "RemoteEvent" }
       }
     },

@@ -248,6 +248,7 @@ function TableSession:choose(slotIndex)
 	end
 
 	-- Consume the played cards (both decks refill themselves).
+	local dealerCardId = self.dealerDeck.hand[dealerCardIndex].id
 	self.playerDeck:play(slotIndex)
 	self.dealerDeck:play(dealerCardIndex)
 
