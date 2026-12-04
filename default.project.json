@@ -14,7 +14,9 @@
         "VoteMap": { "$className": "RemoteEvent" },
         "RoundUpdate": { "$className": "RemoteEvent" },
         "CasinoAction": { "$className": "RemoteEvent" },
-        "RequestMatch": { "$className": "RemoteEvent" }
+        "RequestMatch": { "$className": "RemoteEvent" },
+        "FightInput": { "$className": "RemoteEvent" },
+        "FightState": { "$className": "RemoteEvent" }
       }
     },
     "ServerScriptService": { "$path": "src/hub" },

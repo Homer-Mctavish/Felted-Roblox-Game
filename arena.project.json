@@ -12,7 +12,9 @@
         "PlayCard": { "$className": "RemoteEvent" },
         "UpdateHand": { "$className": "RemoteEvent" },
         "CombatUpdate": { "$className": "RemoteEvent" },
-        "RoundUpdate": { "$className": "RemoteEvent" }
+        "RoundUpdate": { "$className": "RemoteEvent" },
+        "FightInput": { "$className": "RemoteEvent" },
+        "FightState": { "$className": "RemoteEvent" }
       }
     },
 

@@ -9,6 +9,7 @@ local EventBus = require(ReplicatedStorage.Modules.EventBus)
 local Deck = require(ReplicatedStorage.Modules.Deck)
 local CardInventory = require(ReplicatedStorage.Modules.CardInventory)
 local CombatState = require(script.Parent.CombatState)
+local FightRunner = require(script.Parent.FightRunner)
 local RoundPresets = require(ReplicatedStorage.Modules.RoundPresets)
 local ArenaData = require(ReplicatedStorage.Modules.ArenaData)
 local SlotAllocator = require(script.Parent.SlotAllocator)
@@ -41,6 +42,8 @@ function MatchSession.new(players, arenaKey, presetName)
 			}
 		end
 	end
+
+	self.fight = FightRunner.new(self)
 
 	return self
 end
@@ -137,6 +140,7 @@ function MatchSession:enterPhase(phase)
 		task.delay(2, function() self:enterPhase("Combat") end)
 	elseif phase == "Combat" then
 		self.timer = self.preset.roundTime
+		if self.fight then self.fight:start() end
 		task.spawn(function()
 			while self.phase == "Combat" do
 				self.timer -= 0.5
@@ -166,6 +170,7 @@ function MatchSession:checkWin()
 end
 
 function MatchSession:cleanup()
+	if self.fight then self.fight:stop() end -- restore ownership before teleporting
 	if self.onCleanup then self.onCleanup() end -- slot release + session removal
 	for p, d in pairs(self.players) do
 		if p.Parent then
