@@ -9,6 +9,7 @@ local specs = {
 	require("./tests/FighterFSM.spec"),
 	require("./tests/HitResolver.spec"),
 	require("./tests/InputBuffer.spec"),
+	require("./tests/DealerAnims.spec"),
 }
 
 local failures = 0

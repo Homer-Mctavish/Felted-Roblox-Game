@@ -1,17 +1,31 @@
--- Casino server: seat manager + remote surface for casino tables.
--- Self-wiring (.server.lua). Owns one TableSession per seated player and
--- bridges its callbacks onto the CasinoAction remote.
+-- CasinoServer: seat manager + remote surface for casino tables.
+-- Self-wiring ModuleScript, required from hub Boot (this file lives beside
+-- its dependencies now — the old copy under client/hub never ran: a server
+-- Script in StarterPlayerScripts is dead code).
 --
--- Studio-side expectation: a workspace folder "Casino" containing one Model
--- per table id (CasinoData keys) with a "Seat" part inside; a ProximityPrompt
--- is created on each seat automatically. Missing models warn and you can
--- still sit via the remote (the client has a Studio-only debug button).
+-- Owns one TableSession per seated player and bridges its callbacks onto
+-- the CasinoAction remote. Presentation goes through DealerNPC: animation
+-- tells play server-side on the dealer rig and replicate; Text tells toast
+-- client-side.
+--
+-- Anti-cheat invariants (from TableSession, restated because they matter):
+--   * the dealer's move is committed at clash START, before the player's
+--     choice arrives — the player can never affect it;
+--   * the client sends only a PLAYABLE SLOT INDEX (1..3);
+--   * all chip movement runs through PlayerData (ProfileService lock).
+--
+-- Studio-side expectation: DealerNPC builds workspace.Casino.<tableId>
+-- stations (Seat + dealer) for the tables listed in CasinoData.Dealer.
+-- Stations; tables without one are still playable via the remote (the
+-- client has a Studio-only debug sit) but warn at boot.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CasinoData = require(ReplicatedStorage.Modules.CasinoData)
 local PlayerData = require(ReplicatedStorage.Modules.PlayerData)
+local DealerAnims = require(script.Parent.DealerAnims)
+local DealerNPC = require(script.Parent.DealerNPC)
 local TableSession = require(script.Parent.TableSession)
 
 local CasinoAction = ReplicatedStorage.Remotes:WaitForChild("CasinoAction")
@@ -24,9 +38,13 @@ local lastAction = {} -- [UserId] = os.clock(), crude rate limit
 -- ============================================================================
 local function isUnlocked(player, tableId)
 	local info = CasinoData[tableId]
-	if not info then return false end
+	if not info then
+		return false
+	end
 	local unlock = info.Unlock or {}
-	if unlock.Free then return true end
+	if unlock.Free then
+		return true
+	end
 
 	local data = PlayerData.get(player)
 	local casino = data.casino or {}
@@ -35,7 +53,7 @@ local function isUnlocked(player, tableId)
 	if unlock.PrevTable and (mastery[unlock.PrevTable] or 0) < (unlock.MinMastery or 0) then
 		return false
 	end
-	if unlock.MinLifetimeWon and (casino.lifetimeChipsWon or 0) < unlock.MinLifetimeWon then
+	if unlock.MinLifetimeWon and (casino.lifetimeChipsWon or 0) < (unlock.MinLifetimeWon or 0) then
 		return false
 	end
 	return true
@@ -46,7 +64,9 @@ end
 -- ============================================================================
 local function closeSeat(player)
 	local session = seats[player]
-	if not session then return end
+	if not session then
+		return
+	end
 	seats[player] = nil
 	session:cleanup() -- fires onClosed → client hide; PlayerRemoving path too
 end
@@ -59,18 +79,31 @@ local function openSeat(player, tableId)
 		CasinoAction:FireClient(player, { Type = "State", State = s:getState() })
 	end
 	callbacks.onTell = function(info)
-		-- v0: client toasts Text tells; Animation tells play server-side on the
-		-- dealer NPC's Animator when models exist (replicated automatically).
+		-- Animation tells: play on the dealer rig (server-side Play()
+		-- replicates to every client). Text tells: client toast.
+		if info.Animation then
+			DealerNPC.play(tableId, info.Animation)
+		end
 		CasinoAction:FireClient(player, { Type = "Tell", Tell = info })
 	end
 	callbacks.onReveal = function(payload)
 		CasinoAction:FireClient(player, { Type = "Reveal", Reveal = payload })
 	end
 	callbacks.onHandEnd = function(payload)
+		-- Player-perspective result → dealer reaction (cosmetic, fail inert).
+		local event = payload.Result == "Win" and "PlayerWon"
+			or payload.Result == "Loss" and "PlayerLost"
+			or "PlayerTied"
+		local clip = DealerAnims.Events[event]
+		if clip then
+			DealerNPC.play(tableId, clip)
+		end
 		CasinoAction:FireClient(player, { Type = "HandEnd", Hand = payload })
 	end
 	callbacks.onClosed = function()
-		if seats[player] then seats[player] = nil end
+		if seats[player] then
+			seats[player] = nil
+		end
 		CasinoAction:FireClient(player, { Type = "Closed" })
 	end
 
@@ -85,17 +118,25 @@ end
 -- ============================================================================
 CasinoAction.OnServerEvent:Connect(function(player, payload)
 	-- validation
-	if type(payload) ~= "table" or type(payload.Type) ~= "string" then return end
+	if type(payload) ~= "table" or type(payload.Type) ~= "string" then
+		return
+	end
 	local now = os.clock()
-	if lastAction[player.UserId] and now - lastAction[player.UserId] < 0.15 then return end
+	if lastAction[player.UserId] and now - lastAction[player.UserId] < 0.15 then
+		return
+	end
 	lastAction[player.UserId] = now
 
 	local session = seats[player]
 
 	if payload.Type == "Sit" then
-		if session then return end -- already seated
+		if session then
+			return
+		end -- already seated
 		local tableId = payload.TableId
-		if type(tableId) ~= "string" or not CasinoData.isValidTable(tableId) then return end
+		if type(tableId) ~= "string" or not CasinoData.isValidTable(tableId) then
+			return
+		end
 		if not isUnlocked(player, tableId) then
 			CasinoAction:FireClient(player, { Type = "Denied", Reason = "Table locked" })
 			return
@@ -104,7 +145,9 @@ CasinoAction.OnServerEvent:Connect(function(player, payload)
 		return
 	end
 
-	if not session then return end -- everything below requires a seat
+	if not session then
+		return
+	end -- everything below requires a seat
 
 	if payload.Type == "Ante" then
 		local ok = session:setAnte(payload.Amount)
@@ -113,7 +156,13 @@ CasinoAction.OnServerEvent:Connect(function(player, payload)
 		end
 	elseif payload.Type == "Deal" then
 		local ok, err = session:startHand()
-		if not ok then
+		if ok then
+			-- The deal itself is the dealer's moment: cards go out.
+			local clip = DealerAnims.Events.Deal
+			if clip then
+				DealerNPC.play(session.tableId, clip)
+			end
+		else
 			CasinoAction:FireClient(player, { Type = "Denied", Reason = err or "Cannot deal now" })
 		end
 	elseif payload.Type == "Choose" then
@@ -134,8 +183,10 @@ CasinoAction.OnServerEvent:Connect(function(player, payload)
 end)
 
 -- ============================================================================
--- SEAT PROMPTS (Studio-side models) + CLEANUP
+-- BOOT: dealers + seat prompts, then cleanup hooks
 -- ============================================================================
+DealerNPC.start()
+
 local casinoFolder = workspace:FindFirstChild("Casino")
 if casinoFolder then
 	for _, tableId in ipairs(CasinoData.Order) do
@@ -148,7 +199,9 @@ if casinoFolder then
 			prompt.HoldDuration = 0.25
 			prompt.Parent = seat
 			prompt.Triggered:Connect(function(playerWhoTriggered)
-				if seats[playerWhoTriggered] then return end -- already seated
+				if seats[playerWhoTriggered] then
+					return
+				end -- already seated
 				if not isUnlocked(playerWhoTriggered, tableId) then
 					CasinoAction:FireClient(playerWhoTriggered, { Type = "Denied", Reason = "Table locked" })
 					return
@@ -156,14 +209,29 @@ if casinoFolder then
 				openSeat(playerWhoTriggered, tableId)
 			end)
 		else
-			warn(("[Casino] No Seat part for table '%s' — build workspace.Casino.%s.Seat"):format(tableId, tableId))
+			warn(("[Casino] No station for table '%s' — no prompt; sit via remote/debug button"):format(tableId))
 		end
 	end
 else
-	warn("[Casino] workspace.Casino folder missing — seat prompts not created; sit via debug button (Studio)")
+	warn("[Casino] workspace.Casino folder missing — no dealer stations built")
 end
 
 Players.PlayerRemoving:Connect(function(player)
 	lastAction[player.UserId] = nil
 	closeSeat(player)
 end)
+
+-- Boot stamp: if this line is not in Output, the casino is not running.
+print(("[CasinoServer] up: %d tables, %d dealers, remotes wired"):format(
+	#CasinoData.Order,
+	(function()
+		local n = 0
+		for _ in pairs(workspace:FindFirstChild("Casino") and workspace.Casino:GetChildren() or {}) do
+			n += 1
+		end
+		return n
+	end)()
+))
+
+local CasinoServer = {}
+return CasinoServer

@@ -159,8 +159,9 @@ function DealerAI.nextTell(personality, committedMove, previousTell, rng)
 	return sampleRows(rows, rng) or previousTell
 end
 
--- Resolve a tell name to its playable payload: { Animation = assetId } or
--- { Text = string }. TableSession uses this to drive the NPC.
+-- Resolve a tell name to its playable payload: { Animation = clipName }
+-- (a DealerAnims clip, played on the dealer NPC by CasinoServer) or
+-- { Text = string }.
 function DealerAI.tellInfo(personality, tellName)
 	local set = CasinoData.TellSets[personality]
 	local tell = set and set.Tells[tellName]

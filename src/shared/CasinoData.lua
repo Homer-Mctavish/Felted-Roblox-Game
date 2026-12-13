@@ -72,9 +72,46 @@ local CasinoData = {
 	},
 
 	-- =========================================================================
-	-- TELLS (per personality). Animation-first: each tell is an Animation
-	-- asset played on the dealer NPC's Animator (server-side Play()
-	-- replicates to all clients). Text tells are the rare exception.
+	-- DEALER NPC (physical presentation; the brains live in DealerAI)
+	-- =========================================================================
+	Dealer = {
+		-- Rigs to possess, first found wins (dot-separated paths from game).
+		-- The possessed rig is cloned, stripped of scripts, anchored behind the
+		-- table and given an Animator; R6 pose data (DealerAnims) drives it.
+		RigCandidates = {
+			"Workspace.prefab.npcs.Gamble Gary",
+			"Workspace.prefab.npcs.The Gambler",
+		},
+
+		-- Physical stations, keyed by table id. Offsets are studs in the attach
+		-- part's local space. Tables without an entry get no dealer and no seat
+		-- prompt (still playable via the remote / debug button).
+		Stations = {
+			LobbyTable = {
+				-- Snap to the riverboat's first round table.
+				Attach = {
+					Path = "Workspace.prefab.LaGrande Riverboat.Furniture",
+					Child = "RoundTable",
+					Index = 1,
+				},
+				DealerOffset = { 0, 1.45, -3.1 }, -- dealer stands across the table
+				SeatOffset = { 0, -1.3, 3.0 }, -- seat marker opposite the dealer
+				SeatSize = { 2, 0.4, 2 },
+			},
+		},
+
+		Timing = {
+			TellFade = 0.15, -- fade-in for tell/reaction clips
+			ActionFade = 0.15, -- fade-out when one gesture preempts another
+		},
+	},
+
+	-- =========================================================================
+	-- TELLS (per personality). Animation-first: each tell names a CLIP from
+	-- hub/Casino/DealerAnims — registered at runtime via
+	-- KeyframeSequenceProvider and played server-side on the dealer NPC's
+	-- Animator (Play() replicates to all clients). No asset ids are involved.
+	-- Text tells are the rare exception.
 	--
 	-- Chain = Markov transition tables conditioned on the COMMITTED move.
 	--   Chain[move].Default = used on the first clash / when the previous
@@ -92,11 +129,11 @@ local CasinoData = {
 	TellSets = {
 		Grinder = {
 			Tells = {
-				TapFelt       = { Animation = "rbxassetid://0" }, -- set real clip ids as authored
-				WindUp        = { Animation = "rbxassetid://0" },
-				PlantFeet     = { Animation = "rbxassetid://0" },
-				RollShoulders = { Animation = "rbxassetid://0" },
-				ChipMath      = { Text = "The Grinder eyes the chip rack, doing the math." },
+				TapFelt = { Animation = "TapFelt" }, -- clip names, resolved by DealerNPC
+				WindUp = { Animation = "WindUp" },
+				PlantFeet = { Animation = "PlantFeet" },
+				RollShoulders = { Animation = "RollShoulders" },
+				ChipMath = { Text = "The Grinder eyes the chip rack, doing the math." },
 			},
 			Chain = {
 				Attack = {
