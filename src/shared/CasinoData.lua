@@ -1,5 +1,7 @@
--- CasinoData: the casino catalog. Declarative only — no behavior here.
--- Read by TableSession (server), DealerAI (server), and CasinoUI (client).
+-- CasinoData: the casino catalog. Declarative data + two pure helpers
+-- (isValidTable, applyHouseStake) — no Instances, no services.
+-- Read by TableSession (server), DealerAI (server), PlayerData (server)
+-- and CasinoUI (client).
 --
 -- Move vocabulary note: dealer "moves" map onto the same card ids players
 -- use (Strike = Attack, HeavyStrike = Heavy Attack, Block/Dodge/Draw direct).
@@ -15,21 +17,33 @@ local CasinoData = {
 	-- TABLE CONSTANTS (apply to every table)
 	-- =========================================================================
 	HandConfig = {
-		ClashesPerHand = 3,      -- normal hand length
+		ClashesPerHand = 3, -- normal hand length
 		StartingHealth = 100,
-		SuddenDeath = true,      -- equal health after N clashes → one extra clash
-		HandSize = 5,            -- cards dealt per side (3 playable + 2 queued)
+		SuddenDeath = true, -- equal health after N clashes → one extra clash
+		HandSize = 5, -- cards dealt per side (3 playable + 2 queued)
 		PlayableCount = 3,
 	},
 
 	-- Payout + progression primitives. Mastery advances even on losses so a
 	-- bad streak never feels like pure waste.
 	Payout = {
-		WinMultiplier = 2,       -- win pays ante * this (net profit = 1 ante)
-		TieRefund = true,        -- tie → ante returned
+		WinMultiplier = 2, -- win pays ante * this (net profit = 1 ante)
+		TieRefund = true, -- tie → ante returned
 		MasteryOnWin = 3,
 		MasteryOnLoss = 1,
-		MaxMastery = 100,        -- per-dealer track; rewards at thresholds
+		MaxMastery = 100, -- per-dealer track; rewards at thresholds
+	},
+
+	-- =========================================================================
+	-- ECONOMY FAUCET (the house stake)
+	-- =========================================================================
+	-- Chips only enter circulation by winning hands, and hands need an ante —
+	-- a fresh or cleaned-out profile is locked out of the game by construction.
+	-- The house stake is a FLOOR applied on profile load: it tops a player up,
+	-- never adds to a richer balance. PlayerData.load applies it right after
+	-- Reconcile; pinned by tests/CasinoData.spec.luau.
+	Economy = {
+		HouseStake = 50, -- = 5 hands at the LobbyTable minimum ante
 	},
 
 	-- Let It Ride (v2 primitive): each ride multiplies next ante AND payout,
@@ -49,24 +63,40 @@ local CasinoData = {
 	-- =========================================================================
 	Personalities = {
 		Grinder = {
-			Attack = 0.55, HeavyAttack = 0.15,
-			Block = 0.10, Dodge = 0.10, Throw = 0.0, Draw = 0.10,
+			Attack = 0.55,
+			HeavyAttack = 0.15,
+			Block = 0.10,
+			Dodge = 0.10,
+			Throw = 0.0,
+			Draw = 0.10,
 			Adaptivity = 0.10,
 		},
 		Collector = {
-			Attack = 0.20, HeavyAttack = 0.05,
-			Block = 0.35, Dodge = 0.20, Throw = 0.0, Draw = 0.20,
+			Attack = 0.20,
+			HeavyAttack = 0.05,
+			Block = 0.35,
+			Dodge = 0.20,
+			Throw = 0.0,
+			Draw = 0.20,
 			Adaptivity = 0.20,
 			AggressiveWhenAhead = true, -- presses when AHEAD, not behind
 		},
 		Shark = {
-			Attack = 0.30, HeavyAttack = 0.20,
-			Block = 0.15, Dodge = 0.15, Throw = 0.0, Draw = 0.20,
+			Attack = 0.30,
+			HeavyAttack = 0.20,
+			Block = 0.15,
+			Dodge = 0.15,
+			Throw = 0.0,
+			Draw = 0.20,
 			Adaptivity = 0.60,
 		},
 		Boss = { -- base weights; scripted phases via Pattern when they ship
-			Attack = 0.35, HeavyAttack = 0.25,
-			Block = 0.15, Dodge = 0.15, Throw = 0.0, Draw = 0.10,
+			Attack = 0.35,
+			HeavyAttack = 0.25,
+			Block = 0.15,
+			Dodge = 0.15,
+			Throw = 0.0,
+			Draw = 0.10,
 			Adaptivity = 0.40,
 		},
 	},
@@ -192,10 +222,10 @@ local CasinoData = {
 
 		-- House deck: same shape as a player pool entry list.
 		Deck = {
-			{id = "Strike",      count = 8, canRecycle = true},
-			{id = "Block",       count = 4, canRecycle = true},
-			{id = "Dodge",       count = 4, canRecycle = true},
-			{id = "HeavyStrike", count = 2, canRecycle = true},
+			{ id = "Strike", count = 8, canRecycle = true },
+			{ id = "Block", count = 4, canRecycle = true },
+			{ id = "Dodge", count = 4, canRecycle = true },
+			{ id = "HeavyStrike", count = 2, canRecycle = true },
 		},
 
 		MinAnte = 10,
@@ -205,8 +235,8 @@ local CasinoData = {
 
 		-- Mastery thresholds grant rewards as the track fills.
 		MasteryRewards = {
-			[25]  = { Currency = 100 },
-			[50]  = { Currency = 250 },
+			[25] = { Currency = 100 },
+			[50] = { Currency = 250 },
 			[100] = { Pack = "StarterPack" },
 		},
 	},
@@ -216,17 +246,17 @@ local CasinoData = {
 		DealerName = "The Collector",
 		Personality = "Collector",
 		Deck = {
-			{id = "Strike",      count = 6, canRecycle = true},
-			{id = "Block",       count = 6, canRecycle = true},
-			{id = "Dodge",       count = 6, canRecycle = true},
-			{id = "Draw",        count = 4, canRecycle = true},
-			{id = "HeavyStrike", count = 3, canRecycle = true},
+			{ id = "Strike", count = 6, canRecycle = true },
+			{ id = "Block", count = 6, canRecycle = true },
+			{ id = "Dodge", count = 6, canRecycle = true },
+			{ id = "Draw", count = 4, canRecycle = true },
+			{ id = "HeavyStrike", count = 3, canRecycle = true },
 		},
 		MinAnte = 50,
 		MaxAnte = 500,
 		Unlock = { PrevTable = "LobbyTable", MinMastery = 50, MinLifetimeWon = 500 },
 		MasteryRewards = {
-			[50]  = { Currency = 1000 },
+			[50] = { Currency = 1000 },
 			[100] = { Pack = "StarterPack" },
 		},
 	},
@@ -236,17 +266,17 @@ local CasinoData = {
 		DealerName = "The Shark",
 		Personality = "Shark",
 		Deck = {
-			{id = "Strike",      count = 8, canRecycle = true},
-			{id = "Block",       count = 4, canRecycle = true},
-			{id = "Dodge",       count = 6, canRecycle = true},
-			{id = "Draw",        count = 4, canRecycle = true},
-			{id = "HeavyStrike", count = 6, canRecycle = true},
+			{ id = "Strike", count = 8, canRecycle = true },
+			{ id = "Block", count = 4, canRecycle = true },
+			{ id = "Dodge", count = 6, canRecycle = true },
+			{ id = "Draw", count = 4, canRecycle = true },
+			{ id = "HeavyStrike", count = 6, canRecycle = true },
 		},
 		MinAnte = 250,
 		MaxAnte = 2500,
 		Unlock = { PrevTable = "VelvetTable", MinMastery = 60, MinLifetimeWon = 5000 },
 		MasteryRewards = {
-			[50]  = { Currency = 5000 },
+			[50] = { Currency = 5000 },
 			[100] = { Pack = "StarterPack" }, -- swap for a higher tier pack later
 		},
 	},
@@ -256,11 +286,11 @@ local CasinoData = {
 		DealerName = "The House Boss",
 		Personality = "Boss",
 		Deck = { -- small deliberate deck; phases arrive via Pattern later
-			{id = "Strike",      count = 6, canRecycle = true},
-			{id = "HeavyStrike", count = 6, canRecycle = true},
-			{id = "Block",       count = 3, canRecycle = true},
-			{id = "Dodge",       count = 3, canRecycle = true},
-			{id = "Draw",        count = 2, canRecycle = true},
+			{ id = "Strike", count = 6, canRecycle = true },
+			{ id = "HeavyStrike", count = 6, canRecycle = true },
+			{ id = "Block", count = 3, canRecycle = true },
+			{ id = "Dodge", count = 3, canRecycle = true },
+			{ id = "Draw", count = 2, canRecycle = true },
 		},
 		MinAnte = 1000,
 		MaxAnte = 10000,
@@ -274,6 +304,16 @@ local CasinoData = {
 -- Convenience: is this table id valid?
 function CasinoData.isValidTable(id)
 	return CasinoData[id] ~= nil
+end
+
+-- House stake: floor a profile's currency up to Economy.HouseStake. Pure —
+-- mutates only the passed table. Returns the same table for chaining.
+function CasinoData.applyHouseStake(data)
+	local stake = CasinoData.Economy.HouseStake
+	if (data.currency or 0) < stake then
+		data.currency = stake
+	end
+	return data
 end
 
 return CasinoData

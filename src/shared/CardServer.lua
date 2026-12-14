@@ -24,6 +24,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local CardData = require(ReplicatedStorage.Modules.CardData)
+local CustomAnims = require(ReplicatedStorage.Modules.CustomAnims)
 local Deck = require(ReplicatedStorage.Modules.Deck)
 local EffectCommands = require(ReplicatedStorage.Modules.EffectCommands)
 local CardInventory = require(ReplicatedStorage.Modules.CardInventory)
@@ -32,6 +33,10 @@ local RoundPresets = require(ReplicatedStorage.Modules.RoundPresets)
 local CardServer = {}
 
 function CardServer.start(rules)
+	-- Clip-name AnimationIds in CardData become runtime-registered ids
+	-- (no cloud assets — see CustomAnims).
+	CustomAnims.apply(CardData)
+
 	local preset = RoundPresets[rules.presetName]
 	assert(preset, ("[CardServer] Unknown preset '%s'"):format(tostring(rules.presetName)))
 
@@ -44,16 +49,22 @@ function CardServer.start(rules)
 	local CombatUpdate = remotes.CombatUpdate
 
 	local playerDecks = {} -- [userId] = Deck (used when rules.getDeck is absent)
-	local debounce = {}    -- [userId] = bool
+	local debounce = {} -- [userId] = bool
 
 	local activePlays = {} -- [userId] = {track, connection, humanoid, playId}
 
 	local function restoreControl(userId, humanoid)
 		local play = activePlays[userId]
-		if not play then return end
+		if not play then
+			return
+		end
 		play.playId += 1 -- invalidates any in-flight loops
-		if play.connection then play.connection:Disconnect() end
-		if play.track and play.track.IsPlaying then play.track:Stop(0.1) end
+		if play.connection then
+			play.connection:Disconnect()
+		end
+		if play.track and play.track.IsPlaying then
+			play.track:Stop(0.1)
+		end
 		if humanoid and humanoid.Parent then
 			humanoid.AutoRotate = true
 			humanoid.WalkSpeed = 16
@@ -74,7 +85,9 @@ function CardServer.start(rules)
 	end
 
 	local function getSlotLocks(combat)
-		if not combat then return {false, false, false} end
+		if not combat then
+			return { false, false, false }
+		end
 		local now = os.clock()
 		return {
 			now < combat.slotLockUntil[1],
@@ -85,7 +98,9 @@ function CardServer.start(rules)
 
 	local function pushHand(player)
 		local deck = getDeck(player)
-		if not deck then return end
+		if not deck then
+			return
+		end
 		local combat = rules.getCombat(player)
 		UpdateHand:FireClient(player, {
 			fullHand = deck:getFullIds(),
@@ -119,28 +134,43 @@ function CardServer.start(rules)
 	-- =========================================================================
 	PlayCard.OnServerEvent:Connect(function(player, cardName, targetCharacter)
 		-- --- remote arg validation ---
-		if typeof(cardName) ~= "string" or not CardData[cardName] then return end
+		if typeof(cardName) ~= "string" or not CardData[cardName] then
+			return
+		end
 		if typeof(targetCharacter) ~= "Instance" or not targetCharacter:IsA("Model") then
 			targetCharacter = nil
 		end
 
 		-- --- debounce ---
-		if debounce[player.UserId] then return end
+		if debounce[player.UserId] then
+			return
+		end
 		debounce[player.UserId] = true
-		task.delay(0.35, function() debounce[player.UserId] = nil end)
+		task.delay(0.35, function()
+			debounce[player.UserId] = nil
+		end)
 
 		-- can't play a new card mid-swing (interrupt clears this)
-		if activePlays[player.UserId] then return end
+		if activePlays[player.UserId] then
+			return
+		end
 
 		-- --- deck + card lookup ---
 		local deck = getDeck(player)
-		if not deck then return end
+		if not deck then
+			return
+		end
 
 		local index = nil
 		for i, card in ipairs(deck.hand) do
-			if card.id == cardName then index = i; break end
+			if card.id == cardName then
+				index = i
+				break
+			end
 		end
-		if not index then return end
+		if not index then
+			return
+		end
 
 		local combat = rules.getCombat(player)
 
@@ -156,14 +186,20 @@ function CardServer.start(rules)
 
 		-- --- character ---
 		local character = player.Character
-		if not character then return end
+		if not character then
+			return
+		end
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		local root = character:FindFirstChild("HumanoidRootPart")
-		if not humanoid or not root then return end
+		if not humanoid or not root then
+			return
+		end
 
 		-- --- consume the card ---
 		local playedCard = deck:play(index)
-		if not playedCard then return end
+		if not playedCard then
+			return
+		end
 
 		if index > preset.publicCardCount and combat then
 			combat.extraPlays = math.max(0, combat.extraPlays - 1)
@@ -189,7 +225,9 @@ function CardServer.start(rules)
 				ctx.duration = def.Duration
 				ctx.slotIndex = def.SlotIndex
 				local ok, res = pcall(cmd, ctx)
-				if ok and res then table.insert(effectResults, res) end
+				if ok and res then
+					table.insert(effectResults, res)
+				end
 			end
 		end
 
@@ -216,8 +254,7 @@ function CardServer.start(rules)
 			track.Priority = Enum.AnimationPriority.Action
 
 			-- R15: "Root" Motor6D lives in LowerTorso. R6: "RootJoint".
-			local rootJoint = (character:FindFirstChild("LowerTorso")
-					and character.LowerTorso:FindFirstChild("Root"))
+			local rootJoint = (character:FindFirstChild("LowerTorso") and character.LowerTorso:FindFirstChild("Root"))
 				or character:FindFirstChild("RootJoint", true)
 
 			-- Displacement is separate from the animation, governed by
@@ -239,7 +276,9 @@ function CardServer.start(rules)
 				local troot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
 				if troot then
 					local d = Vector3.new(troot.Position.X - root.Position.X, 0, troot.Position.Z - root.Position.Z)
-					if d.Magnitude > 0.5 then base = d.Unit end
+					if d.Magnitude > 0.5 then
+						base = d.Unit
+					end
 				end
 				if not base then
 					base = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
@@ -286,9 +325,7 @@ function CardServer.start(rules)
 						local cf = root.CFrame
 						local newPos = cf.Position + dispDir * (dispDist * step)
 						if arc then
-							newPos = Vector3.new(newPos.X,
-								startY + disp.Height * math.sin(math.pi * eased),
-								newPos.Z)
+							newPos = Vector3.new(newPos.X, startY + disp.Height * math.sin(math.pi * eased), newPos.Z)
 						end
 						root.CFrame = CFrame.new(newPos) * (cf - cf.Position)
 					end
@@ -301,7 +338,8 @@ function CardServer.start(rules)
 					root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
 				end
 			end)
-			activePlays[player.UserId] = {track = track, connection = connection, humanoid = humanoid, playId = playId}
+			activePlays[player.UserId] =
+				{ track = track, connection = connection, humanoid = humanoid, playId = playId }
 
 			-- control returns exactly when the swing ends — no guessing
 			track.Ended:Connect(function()
@@ -320,7 +358,9 @@ function CardServer.start(rules)
 		-- --- refill (hub-style sandbox) ---
 		if refillDepleted and deck:isDepleted() then
 			task.delay(0.3, function()
-				if not player.Parent then return end
+				if not player.Parent then
+					return
+				end
 				deck:build(CardInventory.getEquippedPool(player))
 				deck:draw(preset.handSize)
 				pushHand(player)
@@ -341,18 +381,24 @@ function CardServer.start(rules)
 		local function onPlayerJoined(player)
 			player.CharacterAdded:Connect(function()
 				task.wait(1)
-				if getDeck(player) then return end -- don't clobber session hands
+				if getDeck(player) then
+					return
+				end -- don't clobber session hands
 				CardServer.deal(player)
 			end)
 			if player.Character then
 				task.spawn(function()
 					task.wait(1)
-					if not getDeck(player) then CardServer.deal(player) end
+					if not getDeck(player) then
+						CardServer.deal(player)
+					end
 				end)
 			end
 		end
 		Players.PlayerAdded:Connect(onPlayerJoined)
-		for _, p in ipairs(Players:GetPlayers()) do task.spawn(onPlayerJoined, p) end
+		for _, p in ipairs(Players:GetPlayers()) do
+			task.spawn(onPlayerJoined, p)
+		end
 	end
 
 	return CardServer

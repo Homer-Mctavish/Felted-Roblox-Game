@@ -69,6 +69,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProfileService = require(ReplicatedStorage.Vendor.ProfileService)
+local CasinoData = require(ReplicatedStorage.Modules.CasinoData)
 
 local PlayerData = {}
 local profiles = {} -- [userId] = Profile
@@ -78,17 +79,23 @@ local CURRENT_SCHEMA = 3 -- was 2
 local function defaultData()
 	return {
 		schemaVersion = CURRENT_SCHEMA,
-		decks = { equipped = {
-			{id = "Strike", count = 6, canRecycle = false},
-			{id = "Block", count = 4, canRecycle = true},
-			{id = "HeavyStrike", count = 2, canRecycle = false},
-			{id = "Dodge", count = 2, canRecycle = false},
-			{id = "Draw", count = 2, canRecycle = false},
-			{id = "Recycle", count = 2, canRecycle = true},
-		}},
+		decks = {
+			equipped = {
+				{ id = "Strike", count = 6, canRecycle = false },
+				{ id = "Block", count = 4, canRecycle = true },
+				{ id = "HeavyStrike", count = 2, canRecycle = false },
+				{ id = "Dodge", count = 2, canRecycle = false },
+				{ id = "Draw", count = 2, canRecycle = false },
+				{ id = "Recycle", count = 2, canRecycle = true },
+			},
+		},
 		collection = { -- NEW: cards owned; seeded to match the old fixed pool
-			["Strike"] = 6, ["Block"] = 4, ["HeavyStrike"] = 2,
-			["Dodge"] = 2, ["Draw"] = 2, ["Recycle"] = 2,
+			["Strike"] = 6,
+			["Block"] = 4,
+			["HeavyStrike"] = 2,
+			["Dodge"] = 2,
+			["Draw"] = 2,
+			["Recycle"] = 2,
 		},
 		casino = { -- NEW: dealer mastery + lifetime stats
 			mastery = {},
@@ -112,6 +119,15 @@ function PlayerData.load(player)
 	end
 	profile:AddUserId(player.UserId)
 	profile:Reconcile() -- fills missing fields from defaultData
+	-- House stake: a cleaned-out player could never ante again without this
+	-- (chips only circulate through wins, and wins need an ante).
+	local before = profile.Data.currency
+	CasinoData.applyHouseStake(profile.Data)
+	if before ~= profile.Data.currency then
+		print(
+			("[PlayerData] house stake granted to %s: %d -> %d"):format(player.Name, before or 0, profile.Data.currency)
+		)
+	end
 	profile:ListenToRelease(function()
 		profiles[player.UserId] = nil
 		player:Kick("Session ended. Rejoin.")
@@ -122,13 +138,17 @@ end
 
 function PlayerData.get(player)
 	local p = profiles[player.UserId]
-	if p then return p.Data end
+	if p then
+		return p.Data
+	end
 	return defaultData() -- never nil; UI can render defaults pre-load
 end
 
 function PlayerData.release(player)
 	local p = profiles[player.UserId]
-	if p then p:Release() end -- Release auto-saves
+	if p then
+		p:Release()
+	end -- Release auto-saves
 end
 
 Players.PlayerRemoving:Connect(function(player)

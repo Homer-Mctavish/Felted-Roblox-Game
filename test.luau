@@ -10,6 +10,8 @@ local specs = {
 	require("./tests/HitResolver.spec"),
 	require("./tests/InputBuffer.spec"),
 	require("./tests/DealerAnims.spec"),
+	require("./tests/CasinoData.spec"),
+	require("./tests/CustomAnims.spec"),
 }
 
 local failures = 0

@@ -5,45 +5,47 @@ local CardData = {
 		Type = "Attack",
 		Rarity = "Common",
 		Description = "Deal 3 damage",
-		AnimationId = "rbxassetid://89308307579246",
+		-- Clip NAME (not a cloud asset id): CustomAnims.apply swaps it for a
+		-- runtime-registered KeyframeSequence id when CardServer starts.
+		AnimationId = "Punch",
 		Move = "Attack",
 		Effects = {
-			{ Type = "Damage", Amount = 3 }
+			{ Type = "Damage", Amount = 3 },
 		},
 		Displacement = {
-			Type = "Step",      -- "Step" | "Launch" | "Dash"
-			Distance = 4,     -- studs forward
-			Duration = 0.12,    -- how long the slide takes
-			Delay = 0.06,       -- seconds after anim starts (sync with punch extension)
+			Type = "Step", -- "Step" | "Launch" | "Dash"
+			Distance = 4, -- studs forward
+			Duration = 0.12, -- how long the slide takes
+			Delay = 0.06, -- seconds after anim starts (sync with punch extension)
 			Easing = "OutQuad", -- feels like weight shifting
-			LockInput = true    -- optional: freeze WASD during the commit
-		},    
+			LockInput = true, -- optional: freeze WASD during the commit
+		},
 		FX = {
 			{
 				Type = "Burst",
 				Attachment = "RightHand",
-				Offset = Vector3.new(0, 0, -0.3),  -- slightly forward of the wrist
+				Offset = Vector3.new(0, 0, -0.3), -- slightly forward of the wrist
 				Color = Color3.fromRGB(255, 200, 80),
-				Size = 0.4,           -- small, sharp sparks
+				Size = 0.4, -- small, sharp sparks
 				Count = 14,
-				Lifetime = 0.12,      -- disappears fast
-				Speed = 12,           -- explosive
-				Spread = 15,          -- tight forward cone (degrees)
-				Acceleration = Vector3.new(0, -5, 0),  -- slight gravity drop
-				Delay = 0.05
+				Lifetime = 0.12, -- disappears fast
+				Speed = 12, -- explosive
+				Spread = 15, -- tight forward cone (degrees)
+				Acceleration = Vector3.new(0, -5, 0), -- slight gravity drop
+				Delay = 0.05,
 			},
 			{
 				Type = "Trail",
 				Attachment = "RightHand",
 				Color = ColorSequence.new({
 					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 220, 100)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 100, 50))
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 100, 50)),
 				}),
 				Lifetime = 0.61,
 				Width = 0.9,
-				Delay = 0.05
-			}
-		}
+				Delay = 0.05,
+			},
+		},
 	},
 
 	["Block"] = {
@@ -55,7 +57,7 @@ local CardData = {
 		Move = "Block",
 		Recycles = true,
 		Effects = {
-			{ Type = "Block", Stacks = 1 }
+			{ Type = "Block", Stacks = 1 },
 		},
 		Displacement = {
 			Type = "Step",
@@ -63,8 +65,8 @@ local CardData = {
 			Duration = 0.25,
 			Delay = 0.15,
 			Easing = "InOutQuad",
-			LockInput = true
-		}
+			LockInput = true,
+		},
 	},
 
 	["HeavyStrike"] = {
@@ -75,17 +77,17 @@ local CardData = {
 		AnimationId = "rbxassetid://86697598017292",
 		Move = "HeavyAttack",
 		Effects = {
-			{ Type = "Damage", Amount = 6 }
+			{ Type = "Damage", Amount = 6 },
 		},
 		Displacement = {
 			Type = "Dash",
 			Distance = 6,
-			Height = 3,           -- peak height of the arc
+			Height = 3, -- peak height of the arc
 			Duration = 0.4,
 			Delay = 0.06,
 			Easing = "OutQuad",
-			LockInput = true
-		}
+			LockInput = true,
+		},
 	},
 
 	["Dodge"] = {
@@ -93,10 +95,12 @@ local CardData = {
 		Image = "rbxassetid://74713671631899",
 		Type = "Defense",
 		Description = "Avoids the next attack.",
-		AnimationId = "rbxassetid://75930605946900",
+		-- Clip NAME (not a cloud asset id): CustomAnims.apply swaps it for a
+		-- runtime-registered KeyframeSequence id when CardServer starts.
+		AnimationId = "Dodge",
 		Move = "Dodge",
 		Effects = {
-			{ Type = "Dodge", Duration = 1.0 }
+			{ Type = "Dodge", Duration = 1.0 },
 		},
 		Displacement = {
 			Type = "Dash",
@@ -104,8 +108,8 @@ local CardData = {
 			Duration = 0.18,
 			Delay = 0,
 			Easing = "OutQuad",
-			LockInput = false
-		}
+			LockInput = false,
+		},
 	},
 
 	["Draw"] = {
@@ -115,8 +119,8 @@ local CardData = {
 		Description = "Draw an extra card.",
 		Move = "Draw",
 		Effects = {
-			{ Type = "Draw", Amount = 1 }
-		}
+			{ Type = "Draw", Amount = 1 },
+		},
 	},
 
 	["Recycle"] = {
@@ -126,7 +130,7 @@ local CardData = {
 		Description = "This card returns to your deck when played.",
 		Move = "Draw",
 		Recycles = true,
-		Effects = {}
+		Effects = {},
 	},
 }
 

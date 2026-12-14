@@ -1,0 +1,561 @@
+{
+  "name": "Dodge - backstep",
+  "_intent": "Backstep evade on a plain dummy: from the same bladed guard the punch opens in, the fighter dips a few inches to load the legs, then snaps straight back out of range - torso leans back away from the incoming strike, lead leg thrusts forward and braced to brake, rear leg drives and folds under the body, arms stay up in guard with elbows tight so it reads as an evade rather than a flinch; then a small forward settle as the weight is caught, and recovery back to the exact opening guard so the move chains.",
+  "fps": 30,
+  "duration": 0.5,
+  "w": 640,
+  "h": 560,
+  "margin": 1.12,
+  "plain": true,
+  "preview": false,
+  "views": {
+    "side": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "tq": [
+      0.92,
+      0.38,
+      0.14
+    ]
+  },
+  "properties": {
+    "ARM_IK_FK.L": 0.0,
+    "ARM_IK_FK.R": 0.0,
+    "LEG_IK_FK.L": 0.0,
+    "LEG_IK_FK.R": 0.0
+  },
+  "rbx_name": "Dodge",
+  "priority": "Action",
+  "markers": {
+    "evade": 0.2
+  },
+  "keyframes": [
+    {
+      "t": 0.0,
+      "ease": "in",
+      "_note": "guard - same opening stance as the punch so cards chain",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            0,
+            -12,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            0,
+            -14,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            0,
+            16,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -40,
+            0,
+            -20
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -70,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -34,
+            0,
+            18
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -72,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            12,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -10,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            8,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            2,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.07,
+      "ease": "in",
+      "_note": "anticipation - a quick dip to load the legs, guard tightens",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            0,
+            -8,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            6,
+            -10,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            0,
+            12,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            -0.12
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -34,
+            0,
+            -26
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -84,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -30,
+            0,
+            22
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -84,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            26,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            -30,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            4,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -24,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            22,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            2,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.2,
+      "ease": "out",
+      "_note": "EVADE - snapped back out of range: torso leans away, lead leg braced forward, rear leg folded and driving, guard up",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            0,
+            -6,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            -22,
+            -10,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            12,
+            10,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            0.0
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -46,
+            0,
+            -18
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -78,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -40,
+            0,
+            16
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -80,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            -30,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            14,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            16,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            46,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            -38,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            -10,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.32,
+      "ease": "smooth",
+      "_note": "follow-through - weight caught hard: lean overshoots then the chest starts coming back up, rear knee drops lower as the back foot slaps down",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            0,
+            -4,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            -18,
+            -16,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            16,
+            4,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            -0.1
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -52,
+            0,
+            -14
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -72,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -46,
+            0,
+            12
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -74,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            -22,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            26,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            52,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            -62,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            12,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.5,
+      "ease": "smooth",
+      "_note": "recovery back to the exact opening guard",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            0,
+            -12,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            0,
+            -14,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            0,
+            16,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -40,
+            0,
+            -20
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -70,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -34,
+            0,
+            18
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -72,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            12,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -10,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            8,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            2,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}
