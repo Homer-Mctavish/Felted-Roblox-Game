@@ -1,0 +1,666 @@
+{
+  "name": "HeavyStrike - flying jump kick",
+  "_intent": "Flying jump kick on a plain dummy: from the shared guard the fighter dips to load both legs, then launches - the support leg tucks under the body while the kicking knee drives high in a chamber, the torso leans back to counterweight the airborne strike; at the top of the flight the kicking leg snaps fully extended with the foot at chest height and the heel leading, support leg still tucked, arms flung wide for balance; then the kick retracts, the support leg reaches down to plant, the body folds into a landing squat, and recovery returns to the exact opening guard. It must read as one long committed leap-and-strike - the heaviest travel in the card set.",
+  "fps": 30,
+  "duration": 0.7,
+  "w": 640,
+  "h": 560,
+  "margin": 1.12,
+  "plain": true,
+  "preview": false,
+  "views": {
+    "side": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "tq": [
+      0.92,
+      0.38,
+      0.14
+    ]
+  },
+  "properties": {
+    "ARM_IK_FK.L": 0.0,
+    "ARM_IK_FK.R": 0.0,
+    "LEG_IK_FK.L": 0.0,
+    "LEG_IK_FK.R": 0.0
+  },
+  "rbx_name": "HeavyStrike",
+  "priority": "Action",
+  "markers": {
+    "hit": 0.35
+  },
+  "keyframes": [
+    {
+      "t": 0.0,
+      "ease": "out",
+      "_note": "guard - shared opening stance so cards chain",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            0,
+            -12,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            0,
+            -14,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            0,
+            16,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -40,
+            0,
+            -20
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -70,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -34,
+            0,
+            18
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -72,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            12,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -10,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            8,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            2,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.12,
+      "ease": "in",
+      "_note": "launch - dip to load both legs, arms swing back, coil away from the target",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            -8,
+            -26,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            -8,
+            -30,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            0,
+            26,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            -0.3
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            30,
+            0,
+            -25
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -40,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            30,
+            0,
+            25
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -40,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            34,
+            0,
+            14
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            -28,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -16,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            24,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            -8,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.22,
+      "ease": "in",
+      "_note": "AIRBORNE chamber - knee driven high and out, shin folded hard, support leg tucked under the body, torso leaning back",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            6,
+            6,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            16,
+            10,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            -4,
+            12,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            0.35
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -14,
+            0,
+            -40
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -56,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -42,
+            0,
+            38
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -66,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            -108,
+            0,
+            14
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            110,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -34,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -60,
+            0,
+            -4
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            80,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            -20,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.35,
+      "ease": "out",
+      "_note": "CONTACT at the top of the flight - kicking leg snaps straight with the foot at chest height, heel leading; support leg still tucked, torso leaned back hard, arms flung wide",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            10,
+            26,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            30,
+            44,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            -8,
+            -14,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            0.3
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            38,
+            0,
+            -34
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -20,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -40,
+            0,
+            46
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -50,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            -132,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            4,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -56,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -20,
+            0,
+            -8
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            40,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            -14,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.5,
+      "ease": "smooth",
+      "_note": "landing - kick retracts, support leg reaches down to plant, body folds into a squat",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            4,
+            14,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            -12,
+            16,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            6,
+            4,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            -0.25
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -30,
+            0,
+            -26
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -56,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -36,
+            0,
+            24
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -62,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            -50,
+            0,
+            6
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            30,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -24,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -8,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            18,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            -10,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "t": 0.7,
+      "ease": "smooth",
+      "_note": "recovery back to the exact opening guard",
+      "bones": {
+        "TORSO": {
+          "rot": [
+            0,
+            -12,
+            0
+          ]
+        },
+        "UpTorso": {
+          "rot": [
+            0,
+            -14,
+            0
+          ]
+        },
+        "HEAD": {
+          "rot": [
+            0,
+            16,
+            0
+          ]
+        },
+        "ROOT": {
+          "loc": [
+            0,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.R": {
+          "rot": [
+            -40,
+            0,
+            -20
+          ]
+        },
+        "FK_LowerArm.R": {
+          "rot": [
+            -70,
+            0,
+            0
+          ]
+        },
+        "FK_UpperArm.L": {
+          "rot": [
+            -34,
+            0,
+            18
+          ]
+        },
+        "FK_LowerArm.L": {
+          "rot": [
+            -72,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.R": {
+          "rot": [
+            12,
+            0,
+            8
+          ]
+        },
+        "FK_LowerLeg.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.R": {
+          "rot": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "FK_UpperLeg.L": {
+          "rot": [
+            -10,
+            0,
+            -6
+          ]
+        },
+        "FK_LowerLeg.L": {
+          "rot": [
+            8,
+            0,
+            0
+          ]
+        },
+        "FK_Foot.L": {
+          "rot": [
+            2,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

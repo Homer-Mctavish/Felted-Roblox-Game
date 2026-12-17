@@ -1,3 +1,4 @@
 {
-    "luau-lsp.sourcemap.rojoPath": "/home/huberty/.rokit/bin/rojo"
+    "luau-lsp.sourcemap.rojoPath": "/home/huberty/.rokit/bin/rojo",
+    "stylua.targetReleaseVersion": "latest"
 }

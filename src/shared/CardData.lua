@@ -56,6 +56,9 @@ local CardData = {
 		Description = "Block the next attack",
 		Move = "Block",
 		Recycles = true,
+		-- Clip NAME (not a cloud asset id): CustomAnims.apply swaps it for a
+		-- runtime-registered KeyframeSequence id when CardServer starts.
+		AnimationId = "Block",
 		Effects = {
 			{ Type = "Block", Stacks = 1 },
 		},
@@ -74,18 +77,23 @@ local CardData = {
 		Image = "rbxassetid://79967441550801",
 		Type = "Attack",
 		Description = "A stronger, slower attack.",
-		AnimationId = "rbxassetid://86697598017292",
+		-- Clip NAME (not a cloud asset id): CustomAnims.apply swaps it for a
+		-- runtime-registered KeyframeSequence id when CardServer starts.
+		AnimationId = "HeavyStrike",
 		Move = "HeavyAttack",
 		Effects = {
 			{ Type = "Damage", Amount = 6 },
 		},
 		Displacement = {
 			Type = "Dash",
-			Distance = 6,
-			Height = 3, -- peak height of the arc
-			Duration = 0.4,
-			Delay = 0.06,
-			Easing = "OutQuad",
+			Distance = 9, -- the punch steps 4; the flying kick travels farthest
+			Height = 4, -- peak height of the arc
+			-- InOutQuad is symmetric, so the arc apex lands at Delay + Duration/2
+			-- = 0.35s — exactly the clip's hit marker (foot at full extension).
+			-- OutQuad would put the apex at ~29% of the duration, long before contact.
+			Duration = 0.52,
+			Delay = 0.09,
+			Easing = "InOutQuad",
 			LockInput = true,
 		},
 	},
